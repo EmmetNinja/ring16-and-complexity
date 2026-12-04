@@ -1,0 +1,113 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\title{Exact Depth-One AND Complexity of Four-Output\\Cyclic Quadratic Maps on 16 Bits}
+\author{Mikhail Antonyuk}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let \(Q_d(x)=\sum_{i\in\mathbb Z/16}x_i x_{i+d}\) over \(\mathbb F_2\). We determine the minimum number of AND gates in XOR--AND circuits of multiplicative depth one for two four-output maps, with distance sets \(\{1,2,3,4\}\) and \(\{1,2,3,5\}\). Both minima equal 14. Explicit circuits give the upper bounds; a finite, replayable exclusion proof gives the lower bounds. The proof combines output-tag profiles, rank constraints on polar matrices, simultaneous circulant isometries, and tests on residual matrices after fixing one or two gates. An invertible linear change of variables, together with a linear output correction, transfers the optima to sixteen four-distance sets in two inequivalent classes. The result does not give a lower bound of 14 for circuits of unrestricted multiplicative depth.
+\end{abstract}
+
+\section{Problem and result}
+An XOR--AND circuit may use linear and affine operations freely for purposes of the AND count. Multiplicative depth one means that the inputs of every AND gate are affine forms in the original inputs, and every circuit output is affine in the primary inputs and the AND results. Write \(F_D=(Q_d)_{d\in D}\), with \(D\) in increasing order.
+
+\begin{theorem}\label{t:min}
+For each distance set in Table~\ref{tab:sets}, the minimum AND count of \(F_D\) at multiplicative depth one is 14. For the two representatives \(1234\) and \(1235\), explicit circuits use 122 and 135 XOR gates, respectively. These XOR counts are upper bounds, not asserted optima.
+\end{theorem}
+\begin{table}[h]
+\centering
+\begin{tabular}{cl}
+\toprule
+Representative & Distance sets (each digit denotes one lag)\\
+\midrule
+\(1234\) & \(1234,\ 1245,\ 1346,\ 1456,\ 2347,\ 2457,\ 3467,\ 4567\)\\
+\(1235\) & \(1235,\ 1237,\ 1257,\ 1356,\ 1367,\ 1567,\ 2357,\ 3567\)\\
+\bottomrule
+\end{tabular}
+\caption{The sixteen instances covered by Theorem~\ref{t:min}.}\label{tab:sets}
+\end{table}
+
+Mirwald and Schnorr give classical exact results for one and two quadratic forms~\cite{MS}; Boyar and Find study general lower bounds for vector-valued Boolean functions~\cite{BF}. Work on the affine equivalence of quadratic rotation-symmetric functions~\cite{CC} is relevant to the single-output forms, but our minimization concerns their \emph{joint} computation. We do not classify all four-dimensional spaces of cyclic forms or all \(35\) four-distance sets on this ring.
+
+\section{Matrix formulation and rank tests}
+For a quadratic Boolean function \(q\), let \(A_q\) denote the symmetric zero-diagonal matrix of the polar form
+\[
+  (x,y)\mapsto q(x+y)+q(x)+q(y)+q(0).
+\]
+The AND of linear forms with column vectors \(u,v\) contributes \(uv^T+vu^T\). If its factors are dependent, its quadratic part vanishes and it can be absorbed into the affine output terms. Give each nonzero gate the tag \(t\in\F^4\setminus\{0\}\) indicating the outputs to which it contributes. At the polar level an AND is then a tagged two-dimensional plane with alternating matrix \(u\wedge v:=uv^T+vu^T\). Different bases of the same plane give the same matrix over \(\F\).
+
+With \(A_i\) the four target matrices and \(m_t\) the tag multiplicities, every nonzero output selector \(s\) satisfies
+\[
+   A_s := \sum_i s_i A_i
+     = \sum_{j: s\cdot t_j=1}u_j\wedge v_j,\qquad
+   \tfrac12\rk A_s\leq \sum_{t:s\cdot t=1}m_t.
+\]
+Conversely, an exact polar decomposition gives the desired outputs after adding affine corrections: a Boolean quadratic with zero polar form is affine. Thus using polars does not relax the AND minimization.
+
+Two additional necessary conditions are used throughout the replay. If an active set has \(k\) gates, write its sum as \(XJX^T\), where \(X\) has their \(2k\) factors as columns and \(J\) consists of \(k\) alternating \(2\)-by-\(2\) blocks. For \(\rk A_s=2k\), \(X\) has full column rank. Its plane sum is \(\im A_s\), and the pairing on that image induced by the inverse of \(A_s\) makes the planes pairwise orthogonal and nondegenerate. In detail the pairing is \(b(x,y)=z^Ty\) for any \(z\) satisfying \(A_s z=x\); its value is independent of the chosen preimage. In the factor basis the Gram matrix is \(J\). For any subset of \(l\) such planes, the span has dimension and pairing rank \(2l\), which gives a capacity test on any subspace containing their allowed locations.
+
+For \(\rk A_s=2k-2\), the rank inequality
+\[
+   \rk(XJX^T)\ \geq\ 2\rk X-2k
+\]
+shows that \(\dim(\im X/\im A_s)\leq1\). In particular the image of each active gate's plane modulo \(\im A_s\) has dimension at most one. A candidate plane violating this projection condition is impossible even when the slice is not rank-tight.
+
+\section{Finite proof of the two representatives}
+We give explicit upper-bound circuits as machine-readable gate lists. The replay evaluates each circuit on all \(2^{16}\) inputs and checks its AND count and AND depth directly.
+
+For the lower bound we consider all nonnegative integer profiles \((m_t)_{t\ne0}\) satisfying the fifteen rank inequalities. The verifier checks integer infeasibility for at most 12 gates and exact coverage at 13 gates against the enumerated profiles, by excluding every listed profile and requiring an unsatisfiable remainder. It rejects an unknown solver result. The subsequent exclusion of a listed profile is based on the replayed structural witnesses, not on SAT timeouts.
+
+Within a profile we restrict factor planes to intersections of the rank-tight images in which they are active. We apply rank and capacity constraints and, where needed, linear conditions in exterior-square coordinates. Here each tag uses an aggregate \(\sum u_j\wedge v_j\) in its allowed subspace. The output equations constrain these aggregates. A tight slice also fixes the inverse-pairing evaluation on a gate to one; summing within a tag fixes the evaluation to the tag multiplicity modulo two. The near-tight projection condition gives vanishing exterior-square projections. A linear contradiction is certified by an explicit set of equations whose XOR has zero left side and right side one. The verifier reconstructs these equations from the matrices and the profile.
+
+For the residual profiles, fix a tag of multiplicity one and enumerate the admissible plane for that gate. The replay uses the common circulant isometries and reversal. More explicitly, on \(\F[z]/(z^{16}-1)\) multiplication by a unit \(h\) with \(h(z)h(z^{-1})=1\) preserves the polar matrices by congruence. Reversal also preserves the target matrices. These transformations preserve the tagged problem and the plane tests, so one representative per orbit suffices. The replay regenerates the orbits and checks the corresponding branch witnesses. For a fixed plane of tag \(t\), subtract its contribution from every output indexed by \(t\) and decrement \(m_t\). All tests above apply to the residual matrices. If necessary, choose another tag of multiplicity one and branch again; an independent enumerator reconstructs all admissible second planes and checks each supplied exclusion.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrr}
+\toprule
+Step or count & \(1234\) & \(1235\)\\
+\midrule
+Profiles satisfying the rank inequalities at 13 gates & 257 & 305\\
+Excluded before first-plane analysis & 251 & 299\\
+Additional profiles excluded by first-plane replay & 4 & 2\\
+Additional profiles excluded by residual capacity & 0 & 2\\
+Profiles requiring a second plane & 2 & 2\\
+Second-plane branches independently excluded & 12,288 & 9,216\\
+\bottomrule
+\end{tabular}
+\caption{Coverage of the lower-bound replay. The first exclusion row includes the initial rank-tight capacity test.}
+\end{table}
+This establishes the minimum for the two representatives. The proof is computational: its finite coverage and witness checking are supplied in the companion package. It does not assert that a method for arbitrary depth has been evaluated.
+
+\section{Transfer under changes of coordinates}
+For odd \(a\), the permutation of input indices by \(i\mapsto ai\) replaces lag \(d\) by \(\min(ad\bmod16,-ad\bmod16)\). It suffices to take \(a\in\{1,3,5,7\}\) because \(Q_d=Q_{-d}\). A second transformation is the invertible map
+\[
+ z_i=x_i+x_{i+2}+x_{i+6}.
+\]
+It is invertible since \(1+t^2+t^6\) is coprime to \(t^{16}+1=(t+1)^{16}\) over \(\F\). For \(1\leq d\leq7\),
+\[
+ Q_d(z)=Q_{8-d}(x)+[\,2\mid d\,]\sum_i x_i.
+\]
+To see this, expand the product. The three diagonal terms give \(Q_d(x)\) and the off-diagonal terms give \(Q_{d\pm2},Q_{d\pm4},Q_{d\pm6}\). The sum over all eight even offsets contains only \(Q_0=\sum_i x_i\) when \(d\) is even and is zero otherwise, since opposite lags cancel and \(Q_8=0\). Omitting the offset 8 yields the displayed identity. No extra AND gate is required in either direction. Composing with the odd-multiplier permutations gives the two rows of Table~\ref{tab:sets}.
+
+These rows are not equivalent to one another under invertible affine changes of inputs and invertible linear recombinations of outputs with affine corrections. The minimum nonzero rank of the fifteen output polar combinations is 8 for \(1234\) and 6 for \(1235\), invariant under these transformations. The extension checker verifies the ranks and independently evaluates the two families of transfer identities on the full input domain.
+
+\section{Reproducibility and scope}
+The companion material supplies the two witness circuits, the finite exclusion data, and a verifier using Python, a C++17 compiler and Z3. It includes a separate checker for the transfer identities. It does not include the general discovery engine or a private project repository. The mathematical formulation and the verifier, not the discovery history, define the claims in this draft.
+
+\paragraph{Tool disclosure.} Generative AI assistance was used in developing and checking the computational argument and in drafting this manuscript. The computational claims are supported by the accompanying verification package.
+
+\begin{thebibliography}{9}
+\bibitem{MS} R. Mirwald and C.-P. Schnorr. The multiplicative complexity of quadratic Boolean forms. \emph{Theoretical Computer Science} 102(2), 307--328 (1992). \href{https://doi.org/10.1016/0304-3975(92)90235-8}{DOI: 10.1016/0304-3975(92)90235-8}.
+\bibitem{BF} J. Boyar and M. G. Find. Multiplicative complexity of vector valued Boolean functions. \emph{Theoretical Computer Science} 720, 36--46 (2018). \href{https://arxiv.org/abs/1407.6169}{arXiv:1407.6169}.
+\bibitem{CC} A. Chirvasitu and T. W. Cusick. Affine equivalence for quadratic rotation symmetric Boolean functions. \emph{Designs, Codes and Cryptography} 88, 1301--1329 (2020). \href{https://arxiv.org/abs/1908.08448}{arXiv:1908.08448}.
+\end{thebibliography}
+\end{document}
